@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowGrade - Self-Regulated Learning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        :root { --primary: #4f46e5; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; }
+        .glass-panel { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(226, 232, 240, 0.8); }
+        .sidebar-gradient { background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%); }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .animate-slide-up { animation: slideUp 0.4s ease-out forwards; }
+        .checkbox-pop { transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .checkbox-pop:active { transform: scale(0.9); }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
+
+        const Icon = ({ name, size = 20, className = "" }) => {
+            useEffect(() => { if (window.lucide) window.lucide.createIcons(); }, [name, size, className]);
+            return <i data-lucide={name} style={{ width: size, height: size }} className={`inline-block ${className}`}></i>;
+        };
+
+        // --- AUTH COMPONENTS ---
+        const AuthPortal = ({ onAuthSuccess }) => {
+            const [isLogin, setIsLogin] = useState(true);
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [name, setName] = useState('');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onAuthSuccess({ 
+                    name: isLogin ? "Ridhwan Ahmed" : name, 
+                    id: isLogin ? "W1996052" : "W" + Math.floor(Math.random() * 1000000) 
+                });
+            };
+
+            return (
+                <div className="min-h-screen flex items-center justify-center p-6 bg-[#f8fafc] relative overflow-hidden">
+                    <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-indigo-100 rounded-full blur-[120px] opacity-60"></div>
+                    <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-emerald-50 rounded-full blur-[120px] opacity-60"></div>
+                    
+                    <div className="w-full max-w-md z-10 animate-slide-up">
+                        <div className="text-center mb-8">
+                            <div className="inline-flex h-16 w-16 bg-indigo-600 rounded-2xl items-center justify-center shadow-xl shadow-indigo-200 mb-4">
+                                <Icon name="graduation-cap" size={32} className="text-white" />
+                            </div>
+                            <h1 className="text-3xl font-black tracking-tighter uppercase italic text-slate-900">FlowGrade</h1>
+                            <p className="text-slate-500 font-medium mt-2">{isLogin ? 'Welcome back to your focus zone' : 'Start your self-regulated journey'}</p>
+                        </div>
+
+                        <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-xl p-10">
+                            <form onSubmit={handleSubmit} className="space-y-5">
+                                {!isLogin && (
+                                    <div>
+                                        <label className="block text-[10px] font-bold text-slate-400 uppercase mb-2 ml-1 tracking-widest">Full Name</label>
+                                        <input required type="text" className="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none transition-all" placeholder="John Doe" value={name} onChange={(e) => setName(e.target.value)} />
+                                    </div>
+                                )}
+                                <div>
+                                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-2 ml-1 tracking-widest">Student Email</label>
+                                    <input required type="email" className="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none transition-all" placeholder="w1234567@westminster.ac.uk" value={email} onChange={(e) => setEmail(e.target.value)} />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-2 ml-1 tracking-widest">Password</label>
+                                    <input required type="password" className="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none transition-all" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
+                                </div>
+                                <button type="submit" className="w-full bg-slate-900 text-white p-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-indigo-600 transition-all shadow-xl mt-4">
+                                    {isLogin ? 'Sign In' : 'Create Account'}
+                                </button>
+                            </form>
+                            <div className="mt-8 pt-8 border-t border-slate-100 text-center">
+                                <button onClick={() => setIsLogin(!isLogin)} className="text-sm font-bold text-indigo-600 hover:text-indigo-800 transition-colors">
+                                    {isLogin ? "Don't have an account? Sign Up" : "Already have an account? Log In"}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- UI COMPONENTS ---
+        const SidebarItem = ({ iconName, label, active, onClick }) => (
+            <button onClick={onClick} className={`w-full flex items-center space-x-3 px-4 py-3.5 rounded-xl transition-all duration-300 group ${active ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-900/20' : 'text-slate-400 hover:bg-slate-800 hover:text-white'}`}>
+                <Icon name={iconName} size={20} className={active ? "text-white" : "group-hover:text-indigo-400"} />
+                <span className="font-semibold text-sm tracking-tight">{label}</span>
+            </button>
+        );
+
+        const SectionHeader = ({ title, subtitle, actions }) => (
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div>
+                    <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">{title}</h1>
+                    <p className="text-slate-500 font-medium mt-1">{subtitle}</p>
+                </div>
+                {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+            </div>
+        );
+
+        const Card = ({ title, children, iconName, color = "indigo", footer }) => {
+            const colorMap = {
+                indigo: "border-indigo-100 text-indigo-600 bg-indigo-50",
+                emerald: "border-emerald-100 text-emerald-600 bg-emerald-50",
+                amber: "border-amber-100 text-amber-600 bg-amber-50",
+                rose: "border-rose-100 text-rose-600 bg-rose-50",
+            };
+            return (
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-full hover:shadow-md transition-shadow">
+                    <div className="p-6 flex-1">
+                        <div className="flex items-center justify-between mb-5">
+                            <div className={`p-2.5 rounded-xl border-2 ${colorMap[color]}`}>
+                                <Icon name={iconName} size={20} />
+                            </div>
+                            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex-1 ml-4">{title}</h3>
+                        </div>
+                        {children}
+                    </div>
+                    {footer && <div className="px-6 py-4 bg-slate-50 border-t border-slate-100">{footer}</div>}
+                </div>
+            );
+        };
+
+        const Modal = ({ isOpen, onClose, title, children }) => {
+            if (!isOpen) return null;
+            return (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white w-full max-w-lg rounded-[2rem] shadow-2xl overflow-hidden animate-slide-up">
+                        <div className="p-6 border-b border-slate-100 flex justify-between items-center">
+                            <h2 className="text-xl font-black text-slate-900">{title}</h2>
+                            <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors"><Icon name="x" size={20} /></button>
+                        </div>
+                        <div className="p-8 max-h-[80vh] overflow-y-auto">{children}</div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- MAIN APP ---
+        function App() {
+            const [user, setUser] = useState(null);
+            const [activeTab, setActiveTab] = useState('dashboard');
+            const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+            const [activeModal, setActiveModal] = useState(null);
+            const [isProfileOpen, setIsProfileOpen] = useState(false);
+            
+            const [assignments, setAssignments] = useState([
+                { id: 1, title: 'Computer Science Final Project (PPRS)', course: '6COSC023W', dueDate: '2025-11-12', completed: false },
+                { id: 2, title: 'Database Security Report', course: '6COSC010W', dueDate: '2025-12-05', completed: false },
+                { id: 3, title: 'Algorithm Complexity Lab', course: '6COSC023W', dueDate: '2025-10-30', completed: true },
+            ]);
+
+            const [grades, setGrades] = useState([
+                { id: 1, module: 'Advanced Software Engineering', component: 'Phase 1 Dev', weight: 40, score: 72 },
+                { id: 2, module: 'Advanced Software Engineering', component: 'Technical Report', weight: 60, score: 68 },
+                { id: 3, module: 'Database Security', component: 'Practical Exam', weight: 50, score: 81 },
+            ]);
+
+            const [notes, setNotes] = useState([
+                { id: 1, title: 'SRL: Goal Setting & Monitoring', module: '6COSC023W', content: 'Self-regulated learning involves three main phases: Forethought, Performance, and Self-Reflection.', folder: 'Lectures', date: 'Oct 24, 2025' },
+                { id: 2, title: 'PostgreSQL Data Vault Security', module: '6COSC010W', content: 'Key concepts: Transparent Data Encryption, Separation of Duties, and SQL Injection prevention.', folder: 'Seminars', date: 'Oct 22, 2025' },
+            ]);
+
+            const [formData, setFormData] = useState({});
+
+            // UPDATED: WEIGHTED AVERAGE CALCULATION
+            const averageGrade = useMemo(() => {
+                if (grades.length === 0) return 0;
+                
+                const totalWeight = grades.reduce((acc, curr) => acc + (Number(curr.weight) || 0), 0);
+                
+                if (totalWeight > 0) {
+                    // Calculate weighted average based on the weights provided
+                    const weightedSum = grades.reduce((acc, curr) => {
+                        return acc + (Number(curr.score) * (Number(curr.weight) / totalWeight));
+                    }, 0);
+                    return Math.round(weightedSum);
+                }
+                
+                // Fallback to simple average if weights are zero or missing
+                return Math.round(grades.reduce((acc, curr) => acc + Number(curr.score), 0) / grades.length);
+            }, [grades]);
+
+            const toggleAssignment = (id) => setAssignments(prev => prev.map(a => a.id === id ? { ...a, completed: !a.completed } : a));
+            
+            const deleteItem = (type, id) => {
+                if (type === 'task') setAssignments(prev => prev.filter(a => a.id !== id));
+                if (type === 'grade') setGrades(prev => prev.filter(g => g.id !== id));
+                if (type === 'note') setNotes(prev => prev.filter(n => n.id !== id));
+            };
+
+            const handleAddData = (e) => {
+                e.preventDefault();
+                const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                if (activeModal === 'task') {
+                    setAssignments([{ id: Date.now(), title: formData.title, course: formData.module, dueDate: formData.date, completed: false }, ...assignments]);
+                } else if (activeModal === 'grade') {
+                    setGrades([{ 
+                        id: Date.now(), 
+                        module: formData.module, 
+                        component: formData.component, 
+                        weight: Number(formData.weight || 0), 
+                        score: Number(formData.score || 0) 
+                    }, ...grades]);
+                } else if (activeModal === 'note') {
+                    setNotes([{ id: Date.now(), title: formData.title, module: formData.module, content: formData.content, folder: 'Lectures', date: dateStr }, ...notes]);
+                }
+                setActiveModal(null);
+                setFormData({});
+            };
+
+            const renderDashboard = () => (
+                <div className="space-y-8 animate-in fade-in duration-500">
+                    <SectionHeader 
+                        title={`Welcome back, ${user.name.split(' ')[0]}`} 
+                        subtitle={`You have ${assignments.filter(a => !a.completed).length} pending tasks.`}
+                        actions={
+                            <button onClick={() => setActiveModal('task')} className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-md flex items-center gap-2">
+                                <Icon name="plus" size={18} /> New Task
+                            </button>
+                        }
+                    />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <Card title="Current GPA" iconName="trending-up" color="emerald">
+                            <div className="flex items-baseline space-x-2">
+                                <span className="text-5xl font-black text-slate-900 tracking-tight">{averageGrade}%</span>
+                                <span className="text-emerald-500 font-bold text-sm">Target: 70%+</span>
+                            </div>
+                            <div className="mt-4 w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div className="bg-emerald-500 h-full transition-all duration-1000" style={{ width: `${Math.min(averageGrade, 100)}%` }}></div>
+                            </div>
+                        </Card>
+                        <Card title="Upcoming" iconName="calendar" color="indigo">
+                            <div className="space-y-3">
+                                {assignments.filter(a => !a.completed).length > 0 ? (
+                                    assignments.filter(a => !a.completed).slice(0, 3).map(task => (
+                                        <div key={task.id} className="flex items-center justify-between p-3 bg-indigo-50/50 rounded-xl border border-indigo-100">
+                                            <p className="text-sm font-bold text-slate-800 truncate mr-2">{task.title}</p>
+                                            <span className="text-[10px] text-indigo-500 font-black whitespace-nowrap">{task.dueDate}</span>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <p className="text-slate-400 text-sm italic py-2">No pending tasks!</p>
+                                )}
+                            </div>
+                        </Card>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div className="bg-slate-900 rounded-[2rem] p-10 text-white relative overflow-hidden shadow-2xl group">
+                            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
+                                <Icon name="brain" size={120} />
+                            </div>
+                            <h2 className="text-3xl font-black mb-4 leading-tight tracking-tight relative z-10">Focus Protocol: <br/>Manual Tracking</h2>
+                            <p className="text-slate-400 text-lg opacity-90 max-w-md relative z-10">Deeper cognitive recall happens when you manually interact with your progress. Avoid AI automation for study management.</p>
+                        </div>
+                        <div className="bg-white rounded-[2rem] border border-slate-200 p-8 shadow-sm">
+                            <div className="flex justify-between items-center mb-6">
+                                <h3 className="text-xl font-bold text-slate-800">Latest Research Notes</h3>
+                                <button onClick={() => setActiveTab('notes')} className="text-indigo-600 text-xs font-bold uppercase hover:underline">View All</button>
+                            </div>
+                            <div className="space-y-4">
+                                {notes.slice(0, 2).map(note => (
+                                    <div key={note.id} className="flex items-center p-4 bg-slate-50 rounded-2xl border border-transparent hover:border-indigo-100 transition-all">
+                                        <div className="h-10 w-10 bg-white rounded-xl shadow-sm border border-slate-100 flex items-center justify-center text-slate-400"><Icon name="file-text" size={18} /></div>
+                                        <div className="ml-4 flex-1">
+                                            <p className="text-sm font-bold text-slate-800">{note.title}</p>
+                                            <p className="text-[10px] text-slate-400 font-bold uppercase">{note.module}</p>
+                                        </div>
+                                        <Icon name="chevron-right" size={16} className="text-slate-300" />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const activeContent = () => {
+                switch(activeTab) {
+                    case 'dashboard': return renderDashboard();
+                    case 'deadlines': return (
+                        <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
+                            <SectionHeader title="Study Planner" subtitle="Manage your academic commitments." actions={<button onClick={() => setActiveModal('task')} className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-md flex items-center gap-2"><Icon name="plus" size={18} /> Add Task</button>} />
+                            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left">
+                                        <thead className="bg-slate-50 border-b">
+                                            <tr>
+                                                <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase">Status</th>
+                                                <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase">Assignment</th>
+                                                <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase">Module</th>
+                                                <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase">Deadline</th>
+                                                <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y">
+                                            {assignments.map(item => (
+                                                <tr key={item.id} className="hover:bg-slate-50/50 group transition-colors">
+                                                    <td className="px-6 py-4">
+                                                        <button onClick={() => toggleAssignment(item.id)} className={`h-6 w-6 rounded-lg border-2 flex items-center justify-center checkbox-pop ${item.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-200 hover:border-indigo-400'}`}>
+                                                            {item.completed && <Icon name="check" size={14} />}
+                                                        </button>
+                                                    </td>
+                                                    <td className={`px-6 py-4 text-sm font-bold ${item.completed ? 'text-slate-400 line-through font-medium' : 'text-slate-800'}`}>{item.title}</td>
+                                                    <td className="px-6 py-4 text-xs font-semibold text-slate-500">{item.course}</td>
+                                                    <td className={`px-6 py-4 text-xs font-black uppercase ${item.completed ? 'text-slate-300' : 'text-rose-600'}`}>{item.dueDate}</td>
+                                                    <td className="px-6 py-4">
+                                                        <button onClick={() => deleteItem('task', item.id)} className="p-2 text-slate-200 hover:text-rose-500 transition-colors opacity-0 group-hover:opacity-100"><Icon name="trash-2" size={16} /></button>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                    case 'grades': return (
+                        <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
+                            <SectionHeader title="Grade Tracker" subtitle="Monitor your academic performance." actions={<button onClick={() => setActiveModal('grade')} className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-md flex items-center gap-2"><Icon name="plus" size={18} /> Record Grade</button>} />
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {grades.map(grade => (
+                                    <div key={grade.id} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between group hover:border-emerald-200 transition-all">
+                                        <div className="flex-1">
+                                            <p className="text-sm font-bold text-slate-800">{grade.module}</p>
+                                            <div className="flex items-center gap-2 mt-1">
+                                                <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded-md font-bold text-slate-500 uppercase">{grade.component}</span>
+                                                <span className="text-[10px] text-slate-400 font-bold">Weight: {grade.weight}%</span>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-4">
+                                            <div className="text-2xl font-black text-emerald-600">{grade.score}%</div>
+                                            <button onClick={() => deleteItem('grade', grade.id)} className="p-2 text-slate-200 hover:text-rose-500 transition-colors opacity-0 group-hover:opacity-100"><Icon name="trash-2" size={16} /></button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    );
+                    case 'notes': return (
+                        <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
+                            <SectionHeader title="Note Vault" subtitle="Knowledge base for research and lectures." actions={<button onClick={() => setActiveModal('note')} className="bg-amber-500 hover:bg-amber-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-md flex items-center gap-2"><Icon name="plus" size={18} /> New Note</button>} />
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {notes.map(note => (
+                                    <div key={note.id} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all relative group flex flex-col">
+                                        <button onClick={() => deleteItem('note', note.id)} className="absolute top-4 right-4 p-2 text-slate-200 hover:text-rose-500 transition-colors opacity-0 group-hover:opacity-100"><Icon name="trash-2" size={16} /></button>
+                                        <div className="flex items-center gap-2 mb-3">
+                                            <div className="h-2 w-2 rounded-full bg-amber-400"></div>
+                                            <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">{note.module}</span>
+                                        </div>
+                                        <h3 className="text-lg font-bold text-slate-800 mb-2 leading-tight">{note.title}</h3>
+                                        <p className="text-sm text-slate-500 line-clamp-3 mb-4 flex-1">{note.content}</p>
+                                        <div className="pt-4 border-t border-slate-50 flex items-center justify-between">
+                                            <span className="text-[10px] font-bold text-slate-300 uppercase">{note.date}</span>
+                                            <Icon name="more-horizontal" size={16} className="text-slate-300" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    );
+                    default: return renderDashboard();
+                }
+            };
+
+            if (!user) return <AuthPortal onAuthSuccess={setUser} />;
+
+            return (
+                <div className="min-h-screen flex bg-[#f8fafc]">
+                    <Modal isOpen={!!activeModal} onClose={() => {setActiveModal(null); setFormData({});}} title={`Add New ${activeModal === 'task' ? 'Assignment' : activeModal === 'grade' ? 'Result' : 'Note'}`}>
+                        <form onSubmit={handleAddData} className="space-y-4">
+                            {activeModal === 'task' && (
+                                <>
+                                    <div><label className="block text-[10px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Task Title</label><input required className="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none transition-all" placeholder="e.g. Final Dissertation Draft" onChange={e => setFormData({...formData, title: e.target.value})} /></div>
+                                    <div><label className="block text-[10px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Module / Course</label><input required className="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none transition-all" placeholder="e.g. CS101" onChange={e => setFormData({...formData, module: e.target.value})} /></div>
+                                    <div><label className="block text-[10px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Due Date</label><input type="date" required className="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none transition-all" onChange={e => setFormData({...formData, date: e.target.value})} /></div>
+                                </>
+                            )}
+                            {activeModal === 'grade' && (
+                                <>
+                                    <div><label className="block text-[10px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Module Name</label><input required className="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm" placeholder="e.g. Advanced AI" onChange={e => setFormData({...formData, module: e.target.value})} /></div>
+                                    <div><label className="block text-[10px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Assessment Name</label><input required className="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm" placeholder="e.g. Lab Exam" onChange={e => setFormData({...formData, component: e.target.value})} /></div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div><label className="block text-[10px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Weight (%)</label><input type="number" required className="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm" placeholder="40" onChange={e => setFormData({...formData, weight: e.target.value})} /></div>
+                                        <div><label className="block text-[10px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Score (%)</label><input type="number" required className="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm" placeholder="85" onChange={e => setFormData({...formData, score: e.target.value})} /></div>
+                                    </div>
+                                </>
+                            )}
+                            {activeModal === 'note' && (
+                                <>
+                                    <div><label className="block text-[10px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Title</label><input required className="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm" placeholder="Topic Overview" onChange={e => setFormData({...formData, title: e.target.value})} /></div>
+                                    <div><label className="block text-[10px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Module</label><input required className="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm" placeholder="Subject Code" onChange={e => setFormData({...formData, module: e.target.value})} /></div>
+                                    <div><label className="block text-[10px] font-bold text-slate-400 uppercase mb-1.5 ml-1 tracking-widest">Research Content</label><textarea required rows="5" className="w-full p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm resize-none" placeholder="Start typing your findings..." onChange={e => setFormData({...formData, content: e.target.value})}></textarea></div>
+                                </>
+                            )}
+                            <button type="submit" className="w-full bg-slate-900 text-white p-5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-indigo-600 transition-all shadow-xl mt-4">Confirm & Save</button>
+                        </form>
+                    </Modal>
+
+                    <aside className={`w-72 sidebar-gradient text-white fixed inset-y-0 z-40 transition-transform lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+                        <div className="flex flex-col h-full p-8">
+                            <div className="flex items-center space-x-3 mb-10">
+                                <div className="h-10 w-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg"><Icon name="graduation-cap" size={24} /></div>
+                                <span className="text-xl font-black tracking-tighter uppercase italic">FlowGrade</span>
+                            </div>
+                            <nav className="space-y-2 flex-1">
+                                <SidebarItem iconName="layout-dashboard" label="Overview" active={activeTab === 'dashboard'} onClick={() => {setActiveTab('dashboard'); setIsSidebarOpen(false)}} />
+                                <SidebarItem iconName="calendar" label="Study Planner" active={activeTab === 'deadlines'} onClick={() => {setActiveTab('deadlines'); setIsSidebarOpen(false)}} />
+                                <SidebarItem iconName="award" label="Grade Tracker" active={activeTab === 'grades'} onClick={() => {setActiveTab('grades'); setIsSidebarOpen(false)}} />
+                                <SidebarItem iconName="book-open" label="Note Vault" active={activeTab === 'notes'} onClick={() => {setActiveTab('notes'); setIsSidebarOpen(false)}} />
+                            </nav>
+                            <div className="mt-auto relative pt-6 border-t border-slate-800">
+                                <button onClick={() => setIsProfileOpen(!isProfileOpen)} className="w-full flex items-center gap-3 p-3 bg-slate-800/40 rounded-2xl border border-slate-700/50 hover:bg-slate-800 transition-all text-left">
+                                    <div className="h-9 w-9 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400 font-bold border border-indigo-500/30">
+                                        {user.name.split(' ').map(n => n[0]).join('')}
+                                    </div>
+                                    <div className="truncate flex-1">
+                                        <p className="text-sm font-bold truncate">{user.name}</p>
+                                        <p className="text-[10px] text-slate-500 font-bold uppercase">{user.id}</p>
+                                    </div>
+                                    <Icon name="chevron-up" size={14} className={`text-slate-500 transition-transform ${isProfileOpen ? 'rotate-180' : ''}`} />
+                                </button>
+                                {isProfileOpen && (
+                                    <div className="absolute bottom-full left-0 w-full mb-2 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-slate-700 animate-slide-up">
+                                        <button onClick={() => setUser(null)} className="w-full p-4 text-left text-sm font-bold text-rose-600 hover:bg-rose-50 flex items-center gap-3"><Icon name="log-out" size={16} /> Sign Out</button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </aside>
+
+                    <main className="flex-1 lg:ml-72 p-6 md:p-10 lg:p-12 overflow-x-hidden relative min-h-screen">
+                        <div className="lg:hidden flex items-center justify-between mb-8">
+                             <div className="flex items-center space-x-2 text-indigo-600">
+                                <Icon name="graduation-cap" size={24} />
+                                <span className="font-black italic">FLOWGRADE</span>
+                             </div>
+                             <button onClick={() => setIsSidebarOpen(true)} className="p-3 bg-white shadow-sm border border-slate-200 rounded-xl">
+                                <Icon name="menu" size={20} />
+                             </button>
+                        </div>
+                        <div className="max-w-6xl mx-auto pb-24 lg:pb-0">
+                            {activeContent()}
+                        </div>
+                        {isSidebarOpen && (
+                            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-30 lg:hidden" onClick={() => setIsSidebarOpen(false)}></div>
+                        )}
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
+//References
+// Meta Platforms, Inc. (2024) React - A JavaScript library for building user interfaces. Available at: <https://react.dev/> (Accessed: 1 February 2026).
+// Tailwind Labs Inc. (2024) Tailwind CSS Documentation. Available at: <https://tailwindcss.com/docs> (Accessed: 1 February 2026).
+// Lucide (2024) Lucide: Beautiful & consistent icons. Available at: <https://lucide.dev/> (Accessed: 1 February 2026).
+// Google (2026) Plus Jakarta Sans - Google Fonts. Available at: <https://fonts.google.com/specimen/Plus+Jakarta+Sans> (Accessed: 1 February 2026).
+// Meta Platforms, Inc. (2024) ReactDOM - React documentation. Available at: <https://react.dev/reference/react-dom> (Accessed: 1 February 2026).
+// Babel (2024) Babel Standalone Documentation. Available at: <https://babeljs.io/docs/en/babel-standalone> (Accessed: 2 February 2026).
+// UNPKG (2024) react@18/umd/react.development.js. Available at: <https://www.unpkg.com/browse/react@18.2.0/umd/> (Accessed: 2 February 2026).
+// Meta Platforms, Inc. (2024) useState - React Reference. Available at: <https://react.dev/reference/react/useState> (Accessed: 2 February 2026). 
+// Mozilla (2024) Intl.DateTimeFormat - JavaScript MDN. Available at: <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat> (Accessed: 2 February 2026). 
+// W3Schools (2024) CSS Flexbox Guide. Available at: <https://www.w3schools.com/css/css3_flexbox.asp> (Accessed: 3 February 2026). 
+// PostgreSQL Global Development Group (2024) PostgreSQL 16.1 Documentation. Available at: <https://www.postgresql.org/docs/16/index.html> (Accessed: 3 February 2026).
+// Meta Platforms, Inc. (2024) Conditional Rendering - React Documentation. Available at: <https://react.dev/learn/conditional-rendering> (Accessed: 3 February 2026). 
+// W3Schools (2024) HTML Input Types. Available at: <https://www.w3schools.com/html/html_form_input_types.asp> (Accessed: 3 February 2026).
+// Meta Platforms, Inc. (2024) Responding to Events - React. Available at: <https://react.dev/learn/responding-to-events> (Accessed: 3 February 2026). 
